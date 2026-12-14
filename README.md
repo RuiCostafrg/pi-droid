@@ -2,6 +2,15 @@
 
 ![Pi-Droid](./banner.jpeg)
 
+<details>
+<summary>Meet the Workshop mascot 🐾</summary>
+
+![Illustrated brindle Workshop dog, pi-droid mascot](docs/workshop-mascot.gif)
+
+[More project mascots at Rui’s Workshop](https://rui-dog-portfolio.joseruiacosta.chatgpt.site).
+
+</details>
+
 **Give your AI agent hands on an Android phone.**
 
 ```bash
