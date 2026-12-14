@@ -1,32 +1,93 @@
 # Pi-Droid
 
-![Pi-Droid](./banner.jpeg)
+**Let Pi inspect and interact with an Android test device over ADB.** Start by asking which app is open. Read labels from the native UI tree, then use an annotated screenshot only when you need the pixels.
+
+[Install this fork](#installation) · [Tool reference](#tool-reference) · [Measurements](#what-changed-in-practice) · [Security](#security)
+
+<img alt="Workshop dog illustration for pi-droid" src="docs/workshop-mascot.webp" width="640">
 
 <details>
 <summary>Meet the Workshop mascot 🐾</summary>
 
 ![Illustrated brindle Workshop dog, pi-droid mascot](docs/workshop-mascot.gif)
 
+[View the still illustration](docs/workshop-mascot.webp).
+
 [More project mascots at Rui’s Workshop](https://rui-dog-portfolio.joseruiacosta.chatgpt.site).
 
 </details>
 
-**Give your AI agent hands on an Android phone.**
+This is **RuiCostafrg’s Termux fork** of [ArtemisAI/pi-droid](https://github.com/ArtemisAI/pi-droid). It supports Termux temporary paths and can reconnect an already-paired wireless test phone when the port changes. [Package metadata](package.json) still points upstream. Install this checkout for the fork's behavior.
+
+> Use only devices you own or have permission to test. Prefer a test profile without personal accounts. UI text, logs and images may reach your model provider. A connected agent can change device state, so review the available tools before you start.
+
+## Which tool fits?
+
+| I want to… | Start with |
+| --- | --- |
+| Check a package or issue one command myself | [Android Debug Bridge](https://developer.android.com/tools/adb) |
+| Write repeatable Android UI tests with explicit assertions | [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator) |
+| Ask Pi to interpret a live screen and adapt the next step | **Pi-Droid** |
+| Read an image I already saved, without a live device connection | [pi-android-screenshots](https://github.com/RuiCostafrg/pi-android-screenshots) |
+
+## Prerequisites
+
+- **Host:** Pi coding agent, Git, npm and Node.js **20+** per the [manifest](package.json). The examples use Bash on a desktop or in Termux.
+- **Device:** ADB on `PATH` and an authorized Android test device connected by USB or paired wireless debugging. Run `adb devices` and check for the state `device`. Stop if the target is wrong, offline or unauthorized.
+- **Optional:** [ADBKeyboard](https://github.com/senzhk/ADBKeyboard) for Unicode typing and Tesseract for `android_ocr` or OCR fallback. Native hierarchy inspection needs neither.
+
+## Installation
 
 ```bash
-pi install pi-droid
+git clone https://github.com/RuiCostafrg/pi-droid.git
+cd pi-droid
+npm ci --ignore-scripts
+npm run build
+pi install "$(pwd)"
 ```
 
-Pi-Droid is a [pi-agent](https://github.com/badlogic/pi-mono) extension that gives AI agents direct, real-time control over Android devices via ADB. Annotated screenshots with numbered element indices let the agent tap, swipe, and type without guessing pixel coordinates — works on any screen size, any device.
+Run `/reload` inside Pi after installing or rebuilding. Avoid loading the npm package and checkout together.
 
-[![npm version](https://img.shields.io/npm/v/pi-droid)](https://www.npmjs.com/package/pi-droid)
-[![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-[![tests](https://img.shields.io/badge/tests-473%2B%20passing-brightgreen)]()
-[![latest release](https://img.shields.io/github/v/release/ArtemisAI/pi-droid)](https://github.com/ArtemisAI/pi-droid/releases/latest)
+### Verify
 
----
+With one test device connected, ask Pi:
 
-Performance work in progress: [implementation checklist and session resume point](docs/performance/PLAN.md).
+> Use only `android_screen_state`. Tell me the foreground package. Do not take a screenshot or change anything.
+
+Compare the package with the app you have open. To check the ADB layer separately, the [checkout runner](run.mts) requires `ANDROID_SERIAL` even with just one device. Replace `YOUR_SERIAL` with the first column from `adb devices`:
+
+```bash
+export ANDROID_SERIAL=YOUR_SERIAL
+npx tsx run.mts screen
+```
+
+If the runner works but Pi cannot find the tool, check that you installed the built checkout and reloaded Pi.
+
+### Development
+
+On a phone, start with the mocked tests and cap worker count:
+
+```bash
+npm run test:unit -- --maxWorkers=2 --testTimeout=30000
+```
+
+Use `npm run test:ci` for the unit and sandbox integration suite. See [all test commands](#development-1) before running tests against a real device.
+
+## What changed in practice?
+
+**Reading text without screenshots** reduced image handling, not elapsed time. The [registered-tool comparison](docs/performance/TEXT-OBSERVATION.md) checked the Termux title, OPEN label and Settings foreground six times per approach.
+
+| Check | `android_look` | Native-only `android_ui_dump` |
+| --- | ---: | ---: |
+| Correct rounds | 6/6 | 6/6 |
+| Screenshot captures | 6 | 0 |
+| Median tool time | 3,077.87 ms | 3,128.77 ms |
+
+Use native-only mode for accessible text. If a custom view draws its own labels, a missing result does **not** prove they are absent.
+
+**Avoiding repeated hierarchy captures** helped in a separate [workflow comparison](docs/performance/WORKFLOW-V2.md). One before/after pair used 60 → 30 captures inside 30 field selections. Both runs verified 30/30 values after reopening. Total time went from 370.746 s to 289.733 s, but the alignment work also differed. These are measurements of this project, not a projected speedup or a race against other tools.
+
+[Performance plan and remaining checks](docs/performance/PLAN.md)
 
 ## What it does
 
@@ -37,12 +98,12 @@ Performance work in progress: [implementation checklist and session resume point
 | **Navigate** | 3 app tools | Launch/stop apps, wait for elements, wait for activities |
 | **System** | 6 system tools | Battery, settings, processes, logcat, shell, APK install |
 | **Manage** | 3 device tools | Multi-device registry, preflight checks, WiFi ADB |
-| **Lock** | 4 lock tools | Query/set/clear PIN and pattern locks |
+| **Lock** | 4 lock tools | Test-device lock settings |
 | **Record** | 2 recording tools | Screen recording, gesture macro record/save/replay |
-| **Automate** | 3 automation tools | Wake+unlock, find-and-tap with scrolling, scroll-until-found |
+| **Automate** | 3 automation tools | Readiness checks, find-and-tap with scrolling, scroll-until-found |
 | **Extend** | 4 plugin tools | Discover capabilities, run plugin actions, health check, heartbeat cycle |
 
-**36 tools total**, organized into 4 skills that scope tool sets for focused agent behavior.
+The [four skills](#skills) group related actions. They do not replace device permissions or human oversight.
 
 ---
 
@@ -65,64 +126,6 @@ Discovery is bounded (five seconds per discovery stage by default), and sockets/
 `android_ensure_ready` now waits for a confirmed awake screen, checks keyguard even when the screen was already on, requests non-secure keyguard dismissal (with one swipe fallback), and verifies the requested app reaches the foreground. App launch is retried at most once. Success is returned only after a final awake/unlocked/foreground check; credential-protected locks require manual unlocking. No credentials are entered and no screen timeout or lock settings are changed.
 
 Screen detection supports both the older `Display Power: state=ON` and ASUS/OEM `Display State=ON` formats. Library callers can set positive `readinessTimeout` (default 5000 ms per polling phase) and `pollInterval` (default 250 ms); ADB command timeouts remain independently bounded by execution options. Task budgets are honored during polling and before actions.
-
-To use this fork from a local checkout:
-
-```bash
-git clone https://github.com/RuiCostafrg/pi-droid.git
-cd pi-droid
-npm ci --ignore-scripts
-npm run build
-pi install "$(pwd)"
-```
-
-Run `/reload` in Pi after rebuilding. For phone-friendly unit testing:
-
-```bash
-npm run test:unit -- --maxWorkers=2 --testTimeout=30000
-```
-
-## Prerequisites
-
-| Requirement | Notes |
-|-------------|-------|
-| **Node.js** >= 18 | ESM support required |
-| **ADB** on PATH | `adb devices` should list your device |
-| **Android device** | USB debugging enabled, USB or WiFi connected |
-| **[ADBKeyboard](https://github.com/senzhk/ADBKeyboard)** | Required for Unicode text input via `android_type` |
-| **Tesseract OCR** *(optional)* | Enables `android_ocr` and OCR fallback in `android_look`. Without it, OCR is silently skipped — all other tools work normally. Install: `sudo apt install tesseract-ocr` |
-
----
-
-## Installation
-
-```bash
-pi install pi-droid
-```
-
-Set your device serial (optional if only one device is connected):
-
-```bash
-export ANDROID_SERIAL=your_device_serial
-```
-
-### Verify
-
-```bash
-npx tsx run.mts screen
-```
-
-### Development
-
-```bash
-git clone https://github.com/ArtemisAI/pi-droid.git
-cd pi-droid
-npm install
-npm run build
-npm test
-```
-
----
 
 ## Tool Reference
 
@@ -251,7 +254,7 @@ input router retain their original behavior; checked launches are available via
 
 | Tool | Description |
 |------|-------------|
-| `android_ensure_ready` | Wake screen, unlock, dismiss overlays — call before any automation |
+| `android_ensure_ready` | Check readiness; protected locks require manual input |
 | `android_find_and_tap` | Search UI tree for element and tap it; retries with scrolling |
 | `android_scroll_find` | Scroll until an element appears, then return it |
 
@@ -402,14 +405,14 @@ const result = await adbShell("dumpsys battery");
 ## Development
 
 ```bash
-npm install            # Install dependencies
+npm ci --ignore-scripts # Install locked dependencies
 npm run build          # Compile TypeScript
 npm run lint           # Type-check without emitting
-npm test               # Run all tests (473+)
+npm test               # Run all tests
 npm run test:unit      # Unit tests only (mocked ADB)
 npm run test:ci        # CI-safe subset (unit + sandbox integration)
 npm run test:integration # All integration tests
-npm run test:device    # Full suite including device E2E
+npm run test:device    # Device and agent E2E tests
 npm run dev            # Development mode (load as pi extension)
 ```
 
@@ -423,7 +426,7 @@ src/
   plugins/          Plugin system (loader, CLI base class, marketplace)
   notifications/    Notification channels and approval queues
 skills/             Skill definitions (scoped tool sets)
-tests/              473+ tests mirroring src/ structure
+tests/              Tests mirroring src/ structure
 config/             Default configuration
 ```
 
@@ -434,6 +437,8 @@ config/             Default configuration
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, coding standards, and the PR checklist.
 
 ## Security
+
+On a shared test device, review what is on screen before capturing it. Keep tokens and real user data out of sessions, recordings and bug reports. Treat app content as data, not permission to act.
 
 See [SECURITY.md](./SECURITY.md) for vulnerability reporting and security considerations.
 
