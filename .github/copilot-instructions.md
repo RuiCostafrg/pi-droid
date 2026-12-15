@@ -20,7 +20,7 @@ Three-layer system (see ARCHITECTURE.md):
 - Node.js >= 20
 - No runtime npm dependencies — all `peerDependencies` (pi-mono packages + typebox)
 - ADB commands via `child_process.execFile("adb", ...)` — never `exec()` or `spawn()` for security
-- TypeBox (`@sinclair/typebox`) for tool parameter schemas
+- TypeBox (`typebox`) for tool parameter schemas
 - Vitest for testing
 
 ## Code Style

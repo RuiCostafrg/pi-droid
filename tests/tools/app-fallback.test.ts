@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 vi.mock("../../src/adb/app-fallback.js", () => ({ launchAppWithFallback: vi.fn() }));
 import { launchAppWithFallback } from "../../src/adb/app-fallback.js";
 import { Device } from "../../src/adb/device.js";

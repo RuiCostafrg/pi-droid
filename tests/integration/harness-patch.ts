@@ -1,6 +1,6 @@
 /**
  * Compatibility patch for @marcfargas/pi-test-harness v0.5.0 with
- * @mariozechner/pi-agent-core v0.66.x.
+ * @earendil-works/pi-agent-core v0.66.x.
  *
  * The harness calls `session.agent.setTools(tools)` which was removed in
  * pi-agent-core 0.66.0. The current API uses `agent.state.tools = tools`.
@@ -9,8 +9,8 @@
  * before any test session is created.
  */
 
-import { Agent } from "@mariozechner/pi-agent-core";
-import type { AgentTool } from "@mariozechner/pi-agent-core";
+import { Agent } from "@earendil-works/pi-agent-core";
+import type { AgentTool } from "@earendil-works/pi-agent-core";
 
 let patched = false;
 
