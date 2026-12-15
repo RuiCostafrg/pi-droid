@@ -24,15 +24,24 @@ jobs:
       pull-requests: read
       issues: read
       id-token: write
+    env:
+      # `secrets` is not available in `if:`, so expose only whether it is set.
+      HAS_CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
 
     steps:
+      - name: Report skipped review
+        if: env.HAS_CLAUDE_TOKEN != 'true'
+        run: echo "::notice::Claude review skipped because the CLAUDE_CODE_OAUTH_TOKEN secret is not set."
+
       - name: Checkout repository
+        if: env.HAS_CLAUDE_TOKEN == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Run Claude Code Review
         id: claude-review
+        if: env.HAS_CLAUDE_TOKEN == 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
