@@ -8,14 +8,17 @@ const poll = vi.fn();
 const getPendingApprovals = vi.fn();
 
 vi.mock("../../src/notifications/telegram.js", () => ({
-  TelegramChannel: vi.fn().mockImplementation(() => ({
-    sendMessage,
-    sendSummary,
-    sendScreenshot,
-    requestApproval,
-    poll,
-    getPendingApprovals,
-  })),
+  // Vitest 4+ calls the implementation with `new`, so it must not be an arrow function.
+  TelegramChannel: vi.fn().mockImplementation(function () {
+    return {
+      sendMessage,
+      sendSummary,
+      sendScreenshot,
+      requestApproval,
+      poll,
+      getPendingApprovals,
+    };
+  }),
 }));
 
 import { TelegramPlugin } from "../../src/plugins/telegram.js";
