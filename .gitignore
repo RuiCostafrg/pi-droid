@@ -29,3 +29,6 @@ data/accounts.json
 data/*.json
 !data/accounts.example.json
 config/local.json
+
+# Lean build output
+.lake/
