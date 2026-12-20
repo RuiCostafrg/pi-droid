@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { DefaultStuckDetector } from "../../src/adb/stuck-detector.js";
+import { trailingRepeats } from "../../src/adb/action-repeats.js";
 import type { UIElement } from "../../src/adb/types.js";
 
 function makeElement(overrides: Partial<UIElement> = {}): UIElement {
@@ -72,5 +73,20 @@ describe("DefaultStuckDetector", () => {
         params: { key: "KEYCODE_BACK" },
       },
     });
+  });
+});
+
+describe("trailingRepeats", () => {
+  it("counts the newest run of a key in every two-key window up to length 6", () => {
+    for (let length = 0; length <= 6; length++) {
+      for (let bits = 0; bits < 2 ** length; bits++) {
+        const window = Array.from({ length }, (_, i) => ((bits >> i) & 1 ? "A" : "B"));
+        for (const key of ["A", "B", "C"]) {
+          let expected = 0;
+          while (expected < length && window[length - 1 - expected] === key) expected++;
+          expect(trailingRepeats(window, key)).toBe(expected);
+        }
+      }
+    }
   });
 });

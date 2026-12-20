@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { trailingRepeats } from "./action-repeats.js";
 import type { StuckDetector, StuckEvent, StuckState, UIElement } from "./types.js";
 
 export interface StuckDetectorOptions {
@@ -35,11 +36,7 @@ export class DefaultStuckDetector implements StuckDetector {
       this.actionWindow.shift();
     }
 
-    let repeated = 0;
-    for (let i = this.actionWindow.length - 1; i >= 0; i--) {
-      if (this.actionWindow[i] !== key) break;
-      repeated += 1;
-    }
+    const repeated = trailingRepeats(this.actionWindow, key);
 
     if (repeated >= this.options.actionRepeatThreshold) {
       this.emitStuck({
