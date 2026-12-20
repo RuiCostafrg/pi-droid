@@ -83,7 +83,9 @@ it("attributes discovery and verified connect inside the public command recovery
   expect(connect.startMs + connect.durationMs).toBeLessThanOrEqual(recovery.startMs + recovery.durationMs);
   expect(r.calls.map((a: string[]) => a.includes("mdns") ? "discovery" : a.includes("connect") ? "connect" : a.includes("devices") ? "verify" : "command"))
     .toEqual(["command","discovery","connect","verify","command"]);
-  expect(JSON.stringify(r.spans)).not.toMatch(/PRIVATE|192\.0|42000|private|shell/);
+  // Drop the measured clock values: their random decimals can contain "42000".
+  const withoutClock = JSON.stringify(r.spans, (key, value) => key === "startMs" || key === "durationMs" ? undefined : value);
+  expect(withoutClock).not.toMatch(/PRIVATE|192\.0|42000|private|shell/);
 },15000);
 
 it.each(["missing","ambiguous"])("fails discovery selection without fabricating connect or retry: %s",async mode=>{

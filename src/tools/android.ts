@@ -5,8 +5,8 @@
  * Each tool wraps a plugin action, adding approval gates where needed.
  */
 
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
-import { Type } from "@sinclair/typebox";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import type { PluginManager } from "../plugins/loader.js";
 
 export function registerAndroidTools(pi: ExtensionAPI, plugins: PluginManager): void {

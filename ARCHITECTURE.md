@@ -70,9 +70,9 @@ below it. Higher layers are optional — the system works with just the core.
 │                                                                     │
 │   FOUNDATION — PI-AGENT CORE  (external dependency)                 │
 │                                                                     │
-│   @mariozechner/pi-agent-core   Agent runtime, LLM, memory         │
-│   @mariozechner/pi-ai           AI/model layer                      │
-│   @mariozechner/pi-coding-agent Extension API, tool registration    │
+│   @earendil-works/pi-agent-core   Agent runtime, LLM, memory         │
+│   @earendil-works/pi-ai           AI/model layer                      │
+│   @earendil-works/pi-coding-agent Extension API, tool registration    │
 │                                                                     │
 │   Pi-droid EXTENDS this. Never duplicates it.                       │
 │   Memory, planning, identity, tool execution, event bus — all       │
@@ -408,10 +408,10 @@ parameter schemas. Return `{ content: [{ type: "text", text: JSON }] }`.
 
 | Dependency | Version | Assessment |
 |-----------|---------|------------|
-| `@mariozechner/pi-agent-core` | * | Required. Pi-mono runtime. |
-| `@mariozechner/pi-ai` | * | Required. Pi-mono AI layer. |
-| `@mariozechner/pi-coding-agent` | * | Required. Extension types (`ExtensionAPI`). |
-| `@sinclair/typebox` | * | Zero-dep JSON schema builder, used by pi-mono. |
+| `@earendil-works/pi-agent-core` | * | Required. Pi-mono runtime. |
+| `@earendil-works/pi-ai` | * | Required. Pi-mono AI layer. |
+| `@earendil-works/pi-coding-agent` | * | Required. Extension types (`ExtensionAPI`). |
+| `typebox` | * | Zero-dep JSON schema builder, used by pi-mono. |
 
 ### System Requirements (Host Binaries)
 

@@ -7,8 +7,8 @@
 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
-import { Type } from "@sinclair/typebox";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import { Device } from "../adb/index.js";
 import { launchAppWithFallback } from "../adb/app-fallback.js";
 import { DeviceRegistry } from "../adb/registry.js";
