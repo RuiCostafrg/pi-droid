@@ -9,14 +9,21 @@ set_option velvet.semantics.termination "total"
 method trailingRepeats (actions : Array String) (key : String) returns (res : Int)
   ensures ensures_1: (res ≥ 0 : Prop)
   ensures ensures_2: (res ≤ actions.size : Prop)
-  ensures ensures_3: (∀ i : Nat, i < actions.size → i + res ≥ actions.size → actions[i]! = key : Prop)
-  ensures ensures_4: (∀ i : Nat, i < actions.size → i + res + 1 = actions.size → actions[i]! ≠ key : Prop)
+  ensures ensures_3: (∀ j : Nat, j < actions.size → j + res ≥ actions.size → actions[j]! = key : Prop)
+  ensures ensures_4: (∀ j : Nat, j < actions.size → j + res + 1 = actions.size → actions[j]! ≠ key : Prop)
   do
-    let mut start : Nat := actions.size
-    while start > 0 && actions[start - 1]! = key
-      invariant invariant_1: (start ≤ actions.size : Prop)
-      invariant invariant_2: (∀ i : Nat, i < actions.size → i ≥ start → actions[i]! = key : Prop)
-      decreasing start
+    let mut run : Nat := 0
+    let mut i : Nat := 0
+    while i < actions.size
+      invariant invariant_1: (i ≤ actions.size : Prop)
+      invariant invariant_2: (run ≤ i : Prop)
+      invariant invariant_3: (∀ j : Nat, j < i → j + run ≥ i → actions[j]! = key : Prop)
+      invariant invariant_4: (∀ j : Nat, j < i → j + run + 1 = i → actions[j]! ≠ key : Prop)
+      decreasing actions.size - i
     do
-      start := start - 1
-    return actions.size - start
+      if actions[i]! = key then
+        run := run + 1
+      else
+        run := 0
+      i := i + 1
+    return run
