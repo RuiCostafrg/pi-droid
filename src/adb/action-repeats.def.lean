@@ -6,17 +6,17 @@ import LemmaScript
 
 set_option velvet.semantics.termination "total"
 
-method trailingRepeats (window : Array String) (key : String) returns (res : Int)
+method trailingRepeats (actions : Array String) (key : String) returns (res : Int)
   ensures ensures_1: (res ≥ 0 : Prop)
-  ensures ensures_2: (res ≤ window.size : Prop)
-  ensures ensures_3: (∀ i : Nat, i < window.size → i + res ≥ window.size → window[i]! = key : Prop)
-  ensures ensures_4: (∀ i : Nat, i < window.size → i + res + 1 = window.size → window[i]! ≠ key : Prop)
+  ensures ensures_2: (res ≤ actions.size : Prop)
+  ensures ensures_3: (∀ i : Nat, i < actions.size → i + res ≥ actions.size → actions[i]! = key : Prop)
+  ensures ensures_4: (∀ i : Nat, i < actions.size → i + res + 1 = actions.size → actions[i]! ≠ key : Prop)
   do
-    let mut start : Nat := window.size
-    while start > 0 && window[start - 1]! = key
-      invariant invariant_1: (start ≤ window.size : Prop)
-      invariant invariant_2: (∀ i : Nat, i < window.size → i ≥ start → window[i]! = key : Prop)
+    let mut start : Nat := actions.size
+    while start > 0 && actions[start - 1]! = key
+      invariant invariant_1: (start ≤ actions.size : Prop)
+      invariant invariant_2: (∀ i : Nat, i < actions.size → i ≥ start → actions[i]! = key : Prop)
       decreasing start
     do
       start := start - 1
-    return window.size - start
+    return actions.size - start

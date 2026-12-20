@@ -1,15 +1,15 @@
-/** Counts how many entries at the end of `window` equal `key`: the length of the newest run of `key`. */
-export function trailingRepeats(window: string[], key: string): number {
-  //@ ensures \result >= 0 && \result <= window.length
-  //@ ensures forall(i: nat, i < window.length && i + \result >= window.length ==> window[i] === key)
-  //@ ensures forall(i: nat, i < window.length && i + \result + 1 === window.length ==> window[i] !== key)
+/** Counts how many entries at the end of `actions` equal `key`: the length of the newest run of `key`. */
+export function trailingRepeats(actions: string[], key: string): number {
+  //@ ensures \result >= 0 && \result <= actions.length
+  //@ ensures forall(i: nat, i < actions.length && i + \result >= actions.length ==> actions[i] === key)
+  //@ ensures forall(i: nat, i < actions.length && i + \result + 1 === actions.length ==> actions[i] !== key)
   //@ type start nat
-  let start = window.length;
-  while (start > 0 && window[start - 1] === key) {
-    //@ invariant start <= window.length
-    //@ invariant forall(i: nat, i < window.length && i >= start ==> window[i] === key)
+  let start = actions.length;
+  while (start > 0 && actions[start - 1] === key) {
+    //@ invariant start <= actions.length
+    //@ invariant forall(i: nat, i < actions.length && i >= start ==> actions[i] === key)
     //@ decreases start
     start = start - 1;
   }
-  return window.length - start;
+  return actions.length - start;
 }

@@ -4,7 +4,7 @@
 
 `trailingRepeats` in `src/adb/action-repeats.ts` counts how many of the newest actions equal the latest one.
 `DefaultStuckDetector.recordAction` calls it to decide whether the agent is stuck in a loop. LemmaScript proves
-the TypeScript itself, for every window and key: the count is between 0 and the window's length, every entry
+the TypeScript itself, for every list of actions and key: the count is between 0 and the list's length, every entry
 it counts equals the key, and the entry just before them does not.
 
 The `//@` lines are comments, so the shipped JavaScript is the same function. Two things are trusted:
